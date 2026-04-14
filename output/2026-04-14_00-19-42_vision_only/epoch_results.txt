@@ -1,0 +1,111 @@
+Mode: vision_only
+Model: MultimodalMambaVision (use_text=False)
+Device: cuda
+Classes (7): ['cementation_fissures', 'crack', 'longitudinal_crack', 'loose', 'massive_crack', 'mending', 'transverse_crack']
+Results file: output/2026-04-14_00-19-42_vision_only/epoch_results.txt
+Using config parameters:
+  mode: vision-only
+  data_dir: ./data
+  input_size: [3, 224, 224]
+  workers: 8
+  batch_size: 16
+  validation_batch_size: 64
+  epochs: 30
+  opt: lamb
+  opt_betas: [0.9, 0.999]
+  opt_eps: 1e-08
+  lr: 0.0007
+  weight_decay: 0.05
+  sched: cosine
+  warmup_epochs: 3
+  warmup_lr: 1e-06
+  min_lr: 5e-06
+  clip_grad: 5.0
+  clip_mode: norm
+  amp: True
+  channels_last: True
+  seed: 0
+  validate_only: False
+Epoch 1/30 | train loss=1.9348 acc=0.1771 macro_f1=0.1664 | val loss=1.9487 acc=0.1351 macro_f1=0.1267 | test loss=1.9329 acc=0.1857 macro_f1=0.1672 | lr=0.00000100
+Epoch 2/30 | train loss=1.8152 acc=0.2943 macro_f1=0.2818 | val loss=1.6751 acc=0.3604 macro_f1=0.3275 | test loss=1.5886 acc=0.3800 macro_f1=0.3629 | lr=0.00023400
+Epoch 3/30 | train loss=1.5344 acc=0.4029 macro_f1=0.3952 | val loss=1.5302 acc=0.3739 macro_f1=0.3371 | test loss=1.4401 acc=0.4171 macro_f1=0.3764 | lr=0.00046700
+Epoch 4/30 | train loss=1.4057 acc=0.4457 macro_f1=0.4328 | val loss=1.4663 acc=0.4234 macro_f1=0.4207 | test loss=1.3868 acc=0.4757 macro_f1=0.4442 | lr=0.00070000
+Epoch 5/30 | train loss=1.3145 acc=0.4886 macro_f1=0.4839 | val loss=1.5496 acc=0.3739 macro_f1=0.3338 | test loss=1.6026 acc=0.4257 macro_f1=0.4134 | lr=0.00069765
+Epoch 6/30 | train loss=1.2102 acc=0.5771 macro_f1=0.5765 | val loss=1.1581 acc=0.5721 macro_f1=0.5522 | test loss=1.1383 acc=0.5971 macro_f1=0.5932 | lr=0.00069063
+Epoch 7/30 | train loss=1.0572 acc=0.6171 macro_f1=0.6169 | val loss=1.3896 acc=0.4595 macro_f1=0.4624 | test loss=1.4678 acc=0.4857 macro_f1=0.4754 | lr=0.00067904
+Epoch 8/30 | train loss=1.0661 acc=0.6186 macro_f1=0.6179 | val loss=1.1821 acc=0.5901 macro_f1=0.5814 | test loss=1.2614 acc=0.5986 macro_f1=0.5962 | lr=0.00066304
+Epoch 9/30 | train loss=0.9117 acc=0.7000 macro_f1=0.7002 | val loss=1.1105 acc=0.6126 macro_f1=0.5987 | test loss=1.1383 acc=0.6143 macro_f1=0.6073 | lr=0.00064283
+Epoch 10/30 | train loss=0.9047 acc=0.6729 macro_f1=0.6716 | val loss=1.0741 acc=0.6171 macro_f1=0.6042 | test loss=1.1494 acc=0.6000 macro_f1=0.5998 | lr=0.00061870
+Epoch 11/30 | train loss=0.8625 acc=0.6571 macro_f1=0.6564 | val loss=1.0137 acc=0.6396 macro_f1=0.6387 | test loss=1.0836 acc=0.6300 macro_f1=0.6295 | lr=0.00059097
+Epoch 12/30 | train loss=0.7075 acc=0.7443 macro_f1=0.7432 | val loss=1.0547 acc=0.6126 macro_f1=0.6003 | test loss=1.2273 acc=0.6229 macro_f1=0.6159 | lr=0.00056001
+Epoch 13/30 | train loss=0.6707 acc=0.7800 macro_f1=0.7794 | val loss=1.2393 acc=0.5856 macro_f1=0.5852 | test loss=1.3367 acc=0.5843 macro_f1=0.5879 | lr=0.00052625
+Epoch 14/30 | train loss=0.6234 acc=0.7700 macro_f1=0.7702 | val loss=1.2631 acc=0.6306 macro_f1=0.6117 | test loss=1.3072 acc=0.6386 macro_f1=0.6388 | lr=0.00049014
+Epoch 15/30 | train loss=0.6136 acc=0.7843 macro_f1=0.7840 | val loss=0.9574 acc=0.6892 macro_f1=0.6967 | test loss=1.0572 acc=0.6514 macro_f1=0.6527 | lr=0.00045216
+Epoch 16/30 | train loss=0.5414 acc=0.8000 macro_f1=0.8024 | val loss=1.1249 acc=0.6802 macro_f1=0.6741 | test loss=1.2331 acc=0.6443 macro_f1=0.6394 | lr=0.00041284
+Epoch 17/30 | train loss=0.4933 acc=0.8157 macro_f1=0.8157 | val loss=1.2356 acc=0.6261 macro_f1=0.6283 | test loss=1.2289 acc=0.6643 macro_f1=0.6624 | lr=0.00037271
+Epoch 18/30 | train loss=0.4746 acc=0.8229 macro_f1=0.8227 | val loss=1.0169 acc=0.6622 macro_f1=0.6595 | test loss=1.1673 acc=0.6700 macro_f1=0.6662 | lr=0.00033229
+Epoch 19/30 | train loss=0.4142 acc=0.8471 macro_f1=0.8469 | val loss=1.0717 acc=0.6712 macro_f1=0.6674 | test loss=1.0738 acc=0.6743 macro_f1=0.6729 | lr=0.00029216
+Epoch 20/30 | train loss=0.4240 acc=0.8586 macro_f1=0.8578 | val loss=1.1764 acc=0.6396 macro_f1=0.6461 | test loss=1.1756 acc=0.6686 macro_f1=0.6694 | lr=0.00025284
+Epoch 21/30 | train loss=0.3755 acc=0.8743 macro_f1=0.8743 | val loss=1.0469 acc=0.7027 macro_f1=0.7008 | test loss=1.1212 acc=0.6986 macro_f1=0.6967 | lr=0.00021486
+Epoch 22/30 | train loss=0.3391 acc=0.8871 macro_f1=0.8874 | val loss=0.9666 acc=0.7342 macro_f1=0.7327 | test loss=1.1623 acc=0.6786 macro_f1=0.6783 | lr=0.00017875
+Epoch 23/30 | train loss=0.2566 acc=0.9129 macro_f1=0.9129 | val loss=1.2029 acc=0.6802 macro_f1=0.6807 | test loss=1.2498 acc=0.6871 macro_f1=0.6849 | lr=0.00014499
+Epoch 24/30 | train loss=0.2642 acc=0.9129 macro_f1=0.9133 | val loss=1.1151 acc=0.7162 macro_f1=0.7162 | test loss=1.2854 acc=0.6929 macro_f1=0.6908 | lr=0.00011403
+Epoch 25/30 | train loss=0.2487 acc=0.9243 macro_f1=0.9245 | val loss=1.0977 acc=0.7252 macro_f1=0.7231 | test loss=1.2720 acc=0.6814 macro_f1=0.6803 | lr=0.00008630
+Epoch 26/30 | train loss=0.2495 acc=0.9171 macro_f1=0.9173 | val loss=1.1243 acc=0.7027 macro_f1=0.7003 | test loss=1.2522 acc=0.6929 macro_f1=0.6917 | lr=0.00006217
+Epoch 27/30 | train loss=0.2313 acc=0.9229 macro_f1=0.9231 | val loss=1.1429 acc=0.7207 macro_f1=0.7213 | test loss=1.2726 acc=0.6871 macro_f1=0.6868 | lr=0.00004196
+Epoch 28/30 | train loss=0.2101 acc=0.9300 macro_f1=0.9303 | val loss=1.1248 acc=0.7117 macro_f1=0.7169 | test loss=1.2714 acc=0.6886 macro_f1=0.6882 | lr=0.00002596
+Epoch 29/30 | train loss=0.2136 acc=0.9214 macro_f1=0.9216 | val loss=1.1342 acc=0.7072 macro_f1=0.7105 | test loss=1.2866 acc=0.6871 macro_f1=0.6867 | lr=0.00001437
+Epoch 30/30 | train loss=0.2730 acc=0.9157 macro_f1=0.9162 | val loss=1.1252 acc=0.7207 macro_f1=0.7228 | test loss=1.2827 acc=0.6986 macro_f1=0.6981 | lr=0.00000735
+
+Best val accuracy: 0.7342 at epoch 22
+
+================================================================================
+Per-class metrics (val (best epoch 22))
+================================================================================
+  Class                      Correct    Total     Acc%     Prec   Recall       F1
+  ---------------------------------------------------------------------------
+  cementation_fissures            31       40   77.50%   0.8857   0.7750   0.8267
+  crack                           15       19   78.95%   0.6250   0.7895   0.6977
+  longitudinal_crack              31       40   77.50%   0.6596   0.7750   0.7126
+  loose                           18       24   75.00%   0.7200   0.7500   0.7347
+  massive_crack                   22       40   55.00%   0.7333   0.5500   0.6286
+  mending                         20       28   71.43%   0.7692   0.7143   0.7407
+  transverse_crack                26       31   83.87%   0.7429   0.8387   0.7879
+  ---------------------------------------------------------------------------
+  TOTAL                          163      222   73.42%
+
+================================================================================
+Per-class metrics (test (best epoch 22))
+================================================================================
+  Class                      Correct    Total     Acc%     Prec   Recall       F1
+  ---------------------------------------------------------------------------
+  cementation_fissures            71      100   71.00%   0.7474   0.7100   0.7282
+  crack                           59      100   59.00%   0.7375   0.5900   0.6556
+  longitudinal_crack              70      100   70.00%   0.5785   0.7000   0.6335
+  loose                           77      100   77.00%   0.7333   0.7700   0.7512
+  massive_crack                   61      100   61.00%   0.6100   0.6100   0.6100
+  mending                         61      100   61.00%   0.6703   0.6100   0.6387
+  transverse_crack                76      100   76.00%   0.7037   0.7600   0.7308
+  ---------------------------------------------------------------------------
+  TOTAL                          475      700   67.86%
+
+Generating visualizations in output/2026-04-14_00-19-42_vision_only ...
+Done. Output files:
+  accuracy_breakdown_test.png
+  accuracy_breakdown_train.png
+  accuracy_breakdown_val.png
+  confusion_matrix_test.csv
+  confusion_matrix_test.png
+  confusion_matrix_train.csv
+  confusion_matrix_train.png
+  confusion_matrix_val.csv
+  confusion_matrix_val.png
+  epoch_metrics.csv
+  epoch_results.txt
+  per_class_test.csv
+  per_class_test.png
+  per_class_train.csv
+  per_class_train.png
+  per_class_val.csv
+  per_class_val.png
+  training_curves.png

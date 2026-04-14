@@ -1,0 +1,8 @@
+actual \ predicted,cementation_fissures,crack,longitudinal_crack,loose,massive_crack,mending,transverse_crack
+cementation_fissures,37,0,2,1,0,5,5
+crack,1,30,2,4,10,2,1
+longitudinal_crack,3,0,20,5,14,3,5
+loose,2,0,2,33,1,8,4
+massive_crack,0,6,6,1,31,1,5
+mending,10,0,9,3,0,27,1
+transverse_crack,2,0,2,4,6,8,28
