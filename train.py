@@ -1,4 +1,15 @@
-"""Training script for multimodal (vision+text) and vision-only road damage classification."""
+"""
+train.py
+
+Training script for multimodal (vision+text) and vision-only road damage classification.
+
+Updated for the prompt-experiment branch - new flags:
+    --descriptions-file   which JSON file to load descriptions from
+                          default: descriptions.json  (original prompt)
+                          pass:    descriptions_v2.json  (new structured prompt)
+    --run-tag             a short label added to the output folder name
+                          so you can tell your runs apart easily
+"""
 
 import argparse
 import csv
@@ -40,8 +51,23 @@ def parse_args():
     parser.add_argument("--num-workers", type=int, default=CONFIG["workers"])
     parser.add_argument("--lr", type=float, default=CONFIG["lr"])
     parser.add_argument("--image-size", type=int, default=CONFIG["input_size"][1])
-    parser.add_argument("--vision-only", action="store_true",
-                        help="Disable text features for a vision-only baseline run")
+    parser.add_argument(
+        "--vision-only", action="store_true",
+        help="Disable text features - runs vision-only baseline",
+    )
+    # ── New flags for the prompt experiment ────────────────────────────────
+    parser.add_argument(
+        "--descriptions-file", type=str, default=None,
+        help=(
+            "Path to the descriptions JSON file. "
+            "Default: descriptions.json (original prompt). "
+            "Use descriptions_v2.json for the new structured prompt."
+        ),
+    )
+    parser.add_argument(
+        "--run-tag", type=str, default="",
+        help="Short label added to output folder name, e.g. 'prompt_v2'",
+    )
     return parser.parse_args()
 
 
@@ -187,7 +213,9 @@ def build_scheduler(optimizer):
 
 
 def load_checkpoint_if_available(model, optimizer):
-    checkpoint_path = CONFIG["resume"] or CONFIG["loadcheckpoint"] or CONFIG["initial_checkpoint"]
+    checkpoint_path = (
+        CONFIG["resume"] or CONFIG["loadcheckpoint"] or CONFIG["initial_checkpoint"]
+    )
     if not checkpoint_path:
         return 0
     checkpoint = torch.load(checkpoint_path, map_location="cpu")
@@ -244,34 +272,17 @@ def log_per_class_table(pcm, classes, split_name, results_file):
     )
 
 
-def log_config(args, use_text, results_file):
+def log_config(args, use_text, desc_file, results_file):
     with results_file.open("a", encoding="utf-8") as f:
-        f.write("Using config parameters:\n")
-        f.write(f"  mode: {'vision+text' if use_text else 'vision-only'}\n")
-        f.write(f"  data_dir: {CONFIG['subset_data_dir']}\n")
-        f.write(f"  input_size: {[3, args.image_size, args.image_size]}\n")
-        f.write(f"  workers: {args.num_workers}\n")
-        f.write(f"  batch_size: {args.batch_size}\n")
-        f.write(f"  validation_batch_size: {CONFIG['validation_batch_size']}\n")
-        f.write(f"  epochs: {args.epochs}\n")
-        f.write(f"  opt: {CONFIG['opt']}\n")
-        f.write(f"  opt_betas: {CONFIG['opt_betas']}\n")
-        f.write(f"  opt_eps: {CONFIG['opt_eps']}\n")
-        f.write(f"  lr: {args.lr}\n")
-        f.write(f"  weight_decay: {CONFIG['weight_decay']}\n")
-        f.write(f"  sched: {CONFIG['sched']}\n")
-        f.write(f"  warmup_epochs: {CONFIG['warmup_epochs']}\n")
-        f.write(f"  warmup_lr: {CONFIG['warmup_lr']}\n")
-        f.write(f"  min_lr: {CONFIG['min_lr']}\n")
-        f.write(f"  clip_grad: {CONFIG['clip_grad']}\n")
-        f.write(f"  clip_mode: {CONFIG['clip_mode']}\n")
-        f.write(f"  amp: {CONFIG['amp']}\n")
-        f.write(f"  channels_last: {CONFIG['channels_last']}\n")
-        f.write(f"  seed: {CONFIG['seed']}\n")
-        f.write(f"  validate_only: {CONFIG['validate_only']}\n")
+        f.write("Config:\n")
+        f.write(f"  mode             : {'vision+text' if use_text else 'vision-only'}\n")
+        f.write(f"  descriptions_file: {desc_file}\n")
+        f.write(f"  run_tag          : {args.run_tag}\n")
+        f.write(f"  epochs           : {args.epochs}\n")
+        f.write(f"  batch_size       : {args.batch_size}\n")
+        f.write(f"  lr               : {args.lr}\n")
         if use_text:
-            f.write(f"  text_encoder: {CONFIG['text_encoder_name']}\n")
-            f.write(f"  text_embed_dim: {CONFIG['text_embed_dim']}\n")
+            f.write(f"  text_encoder     : {CONFIG['text_encoder_name']}\n")
 
 
 # ---------------------------------------------------------------------------
@@ -331,7 +342,11 @@ def plot_training_curves(output_dir, history):
     fig, axes = plt.subplots(1, 3, figsize=(20, 5.5))
     fig.suptitle("Training Progress", fontsize=15, fontweight="bold", y=1.02)
 
-    metrics = [("Loss", "loss", False), ("Accuracy", "acc", True), ("Macro F1", "macro_f1", True)]
+    metrics = [
+        ("Loss", "loss", False),
+        ("Accuracy", "acc", True),
+        ("Macro F1", "macro_f1", True),
+    ]
     for ax, (title, key, is_pct) in zip(axes, metrics):
         for split in ("train", "val", "test"):
             vals = [h[f"{split}_{key}"] for h in history]
@@ -367,15 +382,18 @@ def plot_confusion_matrix(output_dir, cm, classes, split_name):
             pct = cm_pct[i, j] * 100
             color = "white" if cm_pct[i, j] > 0.5 else "black"
             ax.text(j, i, f"{count}\n({pct:.1f}%)", ha="center", va="center",
-                    fontsize=7, color=color, fontweight="bold" if i == j else "normal")
+                    fontsize=7, color=color,
+                    fontweight="bold" if i == j else "normal")
 
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    cbar.set_label("Recall (row-normalized)", fontsize=10)
+    cbar.set_label("Recall (row-normalised)", fontsize=10)
     ax.set_xlabel("Predicted", fontsize=11, fontweight="bold")
     ax.set_ylabel("Actual", fontsize=11, fontweight="bold")
-    ax.set_title(f"Confusion Matrix — {split_name}", fontsize=13, fontweight="bold", pad=12)
+    ax.set_title(f"Confusion Matrix — {split_name}", fontsize=13,
+                 fontweight="bold", pad=12)
     plt.tight_layout()
-    fig.savefig(output_dir / f"confusion_matrix_{split_name}.png", dpi=180, bbox_inches="tight")
+    fig.savefig(output_dir / f"confusion_matrix_{split_name}.png",
+                dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -384,19 +402,23 @@ def plot_per_class_bars(output_dir, pcm, classes, split_name):
     x = np.arange(n)
     w = 0.25
     prec = [pcm[c]["precision"] for c in classes]
-    rec = [pcm[c]["recall"] for c in classes]
-    f1 = [pcm[c]["f1"] for c in classes]
+    rec  = [pcm[c]["recall"]    for c in classes]
+    f1   = [pcm[c]["f1"]        for c in classes]
 
     fig, ax = plt.subplots(figsize=(max(10, n * 1.4), 5.5))
-    bars_p = ax.bar(x - w, prec, w, label="Precision", color=COLORS["precision"], edgecolor="white")
-    bars_r = ax.bar(x, rec, w, label="Recall", color=COLORS["recall"], edgecolor="white")
-    bars_f = ax.bar(x + w, f1, w, label="F1", color=COLORS["f1"], edgecolor="white")
+    bars_p = ax.bar(x - w, prec, w, label="Precision",
+                    color=COLORS["precision"], edgecolor="white")
+    bars_r = ax.bar(x,      rec,  w, label="Recall",
+                    color=COLORS["recall"],    edgecolor="white")
+    bars_f = ax.bar(x + w, f1,   w, label="F1",
+                    color=COLORS["f1"],        edgecolor="white")
 
     for bars in (bars_p, bars_r, bars_f):
         for bar in bars:
             h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.01, f"{h:.0%}",
-                    ha="center", va="bottom", fontsize=7, fontweight="bold")
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.01,
+                    f"{h:.0%}", ha="center", va="bottom",
+                    fontsize=7, fontweight="bold")
 
     short_names = [c.replace("_", "\n") for c in classes]
     ax.set_xticks(x)
@@ -406,20 +428,22 @@ def plot_per_class_bars(output_dir, pcm, classes, split_name):
     _style_ax(ax, f"Per-Class Performance — {split_name}", "Class", "Score")
     ax.legend(fontsize=10, loc="upper right", framealpha=0.8)
     plt.tight_layout()
-    fig.savefig(output_dir / f"per_class_{split_name}.png", dpi=180, bbox_inches="tight")
+    fig.savefig(output_dir / f"per_class_{split_name}.png",
+                dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
 def plot_per_class_accuracy_breakdown(output_dir, pcm, classes, split_name):
     n = len(classes)
-    correct = [pcm[c]["correct"] for c in classes]
-    total = [pcm[c]["total"] for c in classes]
+    correct   = [pcm[c]["correct"] for c in classes]
+    total     = [pcm[c]["total"]   for c in classes]
     incorrect = [t - c for c, t in zip(correct, total)]
 
     fig, ax = plt.subplots(figsize=(max(10, n * 0.8), max(5, n * 0.55)))
     y = np.arange(n)
-    ax.barh(y, correct, color="#4CAF50", edgecolor="white", label="Correct")
-    ax.barh(y, incorrect, left=correct, color="#EF5350", edgecolor="white", label="Incorrect")
+    ax.barh(y, correct,   color="#4CAF50", edgecolor="white", label="Correct")
+    ax.barh(y, incorrect, left=correct,
+            color="#EF5350", edgecolor="white", label="Incorrect")
 
     for i in range(n):
         pct = correct[i] / max(total[i], 1) * 100
@@ -438,7 +462,8 @@ def plot_per_class_accuracy_breakdown(output_dir, pcm, classes, split_name):
     ax.spines["right"].set_visible(False)
     ax.legend(fontsize=10, loc="lower right", framealpha=0.8)
     plt.tight_layout()
-    fig.savefig(output_dir / f"accuracy_breakdown_{split_name}.png", dpi=180, bbox_inches="tight")
+    fig.savefig(output_dir / f"accuracy_breakdown_{split_name}.png",
+                dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -461,7 +486,16 @@ def generate_all_visualizations(output_dir, history, cms, classes):
 def main():
     args = parse_args()
     use_text = not args.vision_only
-    mode_tag = "vision_text" if use_text else "vision_only"
+    desc_file = args.descriptions_file or CONFIG["descriptions_file"]
+
+    # Build a descriptive folder name so you can tell runs apart
+    if use_text:
+        desc_label = Path(desc_file).stem   # e.g. "descriptions_v2"
+        mode_tag = f"vision_text_{desc_label}"
+    else:
+        mode_tag = "vision_only"
+    if args.run_tag:
+        mode_tag = f"{mode_tag}_{args.run_tag}"
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(CONFIG["seed"])
@@ -474,6 +508,7 @@ def main():
         validation_batch_size=CONFIG["validation_batch_size"],
         num_workers=args.num_workers,
         use_text=use_text,
+        descriptions_file=desc_file,
     )
     classes = dataloaders["classes"]
     id2label = {idx: label for idx, label in enumerate(classes)}
@@ -496,12 +531,11 @@ def main():
     output_dir = setup_output_dir(mode_tag)
     results_file = output_dir / CONFIG["results_txt_name"]
 
-    log_line(f"Mode: {mode_tag}", results_file)
-    log_line(f"Model: MultimodalMambaVision (use_text={use_text})", results_file)
-    log_line(f"Device: {device}", results_file)
+    log_line(f"Mode             : {mode_tag}", results_file)
+    log_line(f"Descriptions file: {desc_file}", results_file)
+    log_line(f"Device           : {device}", results_file)
     log_line(f"Classes ({len(classes)}): {classes}", results_file)
-    log_line(f"Results file: {results_file}", results_file)
-    log_config(args, use_text, results_file)
+    log_config(args, use_text, desc_file, results_file)
 
     num_classes = len(classes)
 
@@ -514,37 +548,44 @@ def main():
         )
         log_line(
             f"Validate only | "
-            f"val loss={val_loss:.4f} acc={val_acc:.4f} macro_f1={val_f1:.4f} | "
-            f"test loss={test_loss:.4f} acc={test_acc:.4f} macro_f1={test_f1:.4f}",
+            f"val acc={val_acc:.4f} macro_f1={val_f1:.4f} | "
+            f"test acc={test_acc:.4f} macro_f1={test_f1:.4f}",
             results_file,
         )
-        log_per_class_table(per_class_metrics(val_cm, classes), classes, "val", results_file)
-        log_per_class_table(per_class_metrics(test_cm, classes), classes, "test", results_file)
-        generate_all_visualizations(output_dir, [], {"val": val_cm, "test": test_cm}, classes)
+        log_per_class_table(
+            per_class_metrics(val_cm, classes), classes, "val", results_file
+        )
+        log_per_class_table(
+            per_class_metrics(test_cm, classes), classes, "test", results_file
+        )
+        generate_all_visualizations(
+            output_dir, [], {"val": val_cm, "test": test_cm}, classes
+        )
         return
 
     epoch_history = []
-    best_val_acc = -1.0
-    best_epoch = 0
-    best_cms = {}
+    best_val_acc  = -1.0
+    best_epoch    = 0
+    best_cms      = {}
 
     for epoch in range(start_epoch + 1, args.epochs + 1):
         train_loss, train_acc, train_f1, train_cm = run_split(
-            model, dataloaders["train"], device, num_classes, use_text, optimizer=optimizer
+            model, dataloaders["train"], device, num_classes, use_text,
+            optimizer=optimizer,
         )
-        val_loss, val_acc, val_f1, val_cm = run_split(
-            model, dataloaders["val"], device, num_classes, use_text
+        val_loss,  val_acc,  val_f1,  val_cm  = run_split(
+            model, dataloaders["val"],   device, num_classes, use_text
         )
         test_loss, test_acc, test_f1, test_cm = run_split(
-            model, dataloaders["test"], device, num_classes, use_text
+            model, dataloaders["test"],  device, num_classes, use_text
         )
         lr = optimizer.param_groups[0]["lr"]
 
         log_line(
             f"Epoch {epoch}/{args.epochs} | "
-            f"train loss={train_loss:.4f} acc={train_acc:.4f} macro_f1={train_f1:.4f} | "
-            f"val loss={val_loss:.4f} acc={val_acc:.4f} macro_f1={val_f1:.4f} | "
-            f"test loss={test_loss:.4f} acc={test_acc:.4f} macro_f1={test_f1:.4f} | "
+            f"train loss={train_loss:.4f} acc={train_acc:.4f} f1={train_f1:.4f} | "
+            f"val loss={val_loss:.4f} acc={val_acc:.4f} f1={val_f1:.4f} | "
+            f"test loss={test_loss:.4f} acc={test_acc:.4f} f1={test_f1:.4f} | "
             f"lr={lr:.8f}",
             results_file,
         )
@@ -552,29 +593,38 @@ def main():
 
         epoch_history.append({
             "epoch": epoch,
-            "train_loss": train_loss, "train_acc": train_acc, "train_macro_f1": train_f1,
-            "val_loss": val_loss, "val_acc": val_acc, "val_macro_f1": val_f1,
-            "test_loss": test_loss, "test_acc": test_acc, "test_macro_f1": test_f1,
+            "train_loss": train_loss, "train_acc": train_acc,
+            "train_macro_f1": train_f1,
+            "val_loss": val_loss,     "val_acc": val_acc,
+            "val_macro_f1": val_f1,
+            "test_loss": test_loss,   "test_acc": test_acc,
+            "test_macro_f1": test_f1,
             "lr": lr,
         })
 
         if val_acc > best_val_acc:
             best_val_acc = val_acc
-            best_epoch = epoch
-            best_cms = {"train": train_cm.clone(), "val": val_cm.clone(), "test": test_cm.clone()}
+            best_epoch   = epoch
+            best_cms = {
+                "train": train_cm.clone(),
+                "val":   val_cm.clone(),
+                "test":  test_cm.clone(),
+            }
 
-    log_line(f"\nBest val accuracy: {best_val_acc:.4f} at epoch {best_epoch}", results_file)
+    log_line(
+        f"\nBest val accuracy: {best_val_acc:.4f} at epoch {best_epoch}",
+        results_file,
+    )
 
-    final_cms = {"train": best_cms["train"], "val": best_cms["val"], "test": best_cms["test"]}
     for split_name in ("val", "test"):
-        pcm = per_class_metrics(final_cms[split_name], classes)
-        log_per_class_table(pcm, classes, f"{split_name} (best epoch {best_epoch})", results_file)
+        pcm = per_class_metrics(best_cms[split_name], classes)
+        log_per_class_table(
+            pcm, classes, f"{split_name} (best epoch {best_epoch})", results_file
+        )
 
     log_line(f"\nGenerating visualizations in {output_dir} ...", results_file)
-    generate_all_visualizations(output_dir, epoch_history, final_cms, classes)
-    log_line("Done. Output files:", results_file)
-    for f in sorted(output_dir.iterdir()):
-        log_line(f"  {f.name}", results_file)
+    generate_all_visualizations(output_dir, epoch_history, best_cms, classes)
+    log_line("Done.", results_file)
 
 
 if __name__ == "__main__":

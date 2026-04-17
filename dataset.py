@@ -1,4 +1,13 @@
-"""Multimodal dataset: image + text description pairs for road damage classification."""
+"""
+dataset.py
+
+Multimodal dataset loader - image + text description pairs.
+
+Updated for the prompt-experiment branch:
+    build_dataloaders() now accepts a descriptions_file argument so you can
+    switch between descriptions.json (original prompt) and
+    descriptions_v2.json (new structured prompt) without editing config.py.
+"""
 
 import json
 from pathlib import Path
@@ -104,8 +113,8 @@ def load_descriptions(path):
     return {}
 
 
-def encode_descriptions(descriptions: dict) -> dict[str, torch.Tensor]:
-    """Pre-compute text embeddings for all descriptions using SentenceTransformer."""
+def encode_descriptions(descriptions: dict) -> dict:
+    """Turn all text descriptions into number vectors using SentenceTransformer."""
     if not descriptions:
         return {}
 
@@ -130,12 +139,29 @@ def build_dataloaders(
     validation_batch_size=None,
     num_workers=4,
     use_text=True,
+    descriptions_file=None,
 ):
+    """
+    Build train / val / test DataLoaders.
+
+    Parameters
+    ----------
+    descriptions_file : str, optional
+        Path to the JSON file with text descriptions.
+        Defaults to CONFIG["descriptions_file"] which is descriptions.json.
+        Pass "descriptions_v2.json" to use the new structured-prompt descriptions.
+    """
     root_dir = Path(root_dir or CONFIG["subset_data_dir"])
     eval_batch_size = validation_batch_size or batch_size
     train_transform, val_transform, test_transform = build_transforms(image_size)
 
-    descriptions = load_descriptions(CONFIG["descriptions_file"])
+    # Use whichever descriptions file was requested
+    desc_file = descriptions_file or CONFIG["descriptions_file"]
+    descriptions = load_descriptions(desc_file)
+
+    if use_text:
+        print(f"Loading descriptions from: {desc_file}  ({len(descriptions)} entries)")
+
     text_embeddings = encode_descriptions(descriptions) if use_text else {}
 
     train_ds = MultimodalCQUDataset(
